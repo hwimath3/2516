@@ -3,603 +3,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>극한 문제 - 10단계 변형 퀴즈</title>
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <title>무리식의 극한: 유리화 마스터</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
-        }
-
-        .header h1 {
-            font-size: 2rem;
-            margin-bottom: 10px;
-        }
-
-        .progress-bar {
-            background: rgba(255,255,255,0.3);
-            border-radius: 10px;
-            height: 20px;
-            margin-bottom: 10px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            background: linear-gradient(90deg, #00f260, #0575e6);
-            height: 100%;
-            border-radius: 10px;
-            transition: width 0.5s ease;
-        }
-
-        .progress-text {
-            color: white;
-            font-size: 1.1rem;
-        }
-
-        .quiz-card {
-            background: white;
-            border-radius: 20px;
-            padding: 30px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            margin-bottom: 20px;
-        }
-
-        .step-badge {
-            display: inline-block;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-weight: bold;
-            margin-bottom: 20px;
-        }
-
-        .problem {
-            font-size: 1.2rem;
-            line-height: 1.8;
-            margin-bottom: 25px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            border-left: 4px solid #667eea;
-        }
-
-        .choices {
-            display: grid;
-            gap: 12px;
-        }
-
-        .choice-btn {
-            display: block;
-            width: 100%;
-            padding: 15px 20px;
-            font-size: 1.1rem;
-            text-align: left;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            background: white;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .choice-btn:hover {
-            border-color: #667eea;
-            background: #f0f4ff;
-            transform: translateX(5px);
-        }
-
-        .choice-btn.correct {
-            background: #d4edda;
-            border-color: #28a745;
-            color: #155724;
-        }
-
-        .choice-btn.wrong {
-            background: #f8d7da;
-            border-color: #dc3545;
-            color: #721c24;
-        }
-
-        .choice-btn:disabled {
-            cursor: not-allowed;
-        }
-
-        .feedback {
-            margin-top: 20px;
-            padding: 20px;
-            border-radius: 10px;
-            display: none;
-        }
-
-        .feedback.show {
-            display: block;
-        }
-
-        .feedback.correct {
-            background: #d4edda;
-            border: 1px solid #c3e6cb;
-        }
-
-        .feedback.wrong {
-            background: #f8d7da;
-            border: 1px solid #f5c6cb;
-        }
-
-        .next-btn {
-            display: none;
-            width: 100%;
-            padding: 15px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: white;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            margin-top: 20px;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .next-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
-        }
-
-        .next-btn.show {
-            display: block;
-        }
-
-        .result-card {
-            background: white;
-            border-radius: 20px;
-            padding: 40px;
-            text-align: center;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            display: none;
-        }
-
-        .result-card.show {
-            display: block;
-        }
-
-        .result-score {
-            font-size: 4rem;
-            font-weight: bold;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 20px;
-        }
-
-        .result-message {
-            font-size: 1.5rem;
-            color: #333;
-            margin-bottom: 30px;
-        }
-
-        .restart-btn {
-            padding: 15px 40px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: white;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: transform 0.3s ease;
-        }
-
-        .restart-btn:hover {
-            transform: scale(1.05);
-        }
-
-        .hint-section {
-            margin-top: 15px;
-            padding: 15px;
-            background: #fff3cd;
-            border-radius: 10px;
-            border: 1px solid #ffc107;
-        }
-
-        .hint-title {
-            font-weight: bold;
-            color: #856404;
-            margin-bottom: 8px;
-        }
-
-        .hint-content {
-            color: #856404;
-            font-size: 0.95rem;
-        }
-
-        .difficulty {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 15px;
-            font-size: 0.85rem;
-            font-weight: bold;
-            margin-left: 10px;
-        }
-
-        .difficulty.easy {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .difficulty.medium {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .difficulty.hard {
-            background: #f8d7da;
-            color: #721c24;
-        }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .math-display { font-size: 1.1rem; margin: 1.5rem 0; padding: 1.2rem; background-color: #ffffff; border-left: 4px solid #3b82f6; border-radius: 0.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); overflow-x: auto; }
+        .concept-box { background-color: #eff6ff; border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid #dbeafe; }
+        .option-label { transition: all 0.2s; cursor: pointer; display: block; }
+        .option-label:hover { background-color: #eff6ff; transform: translateY(-2px); border-color: #3b82f6; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
     </style>
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>극한 문제 - 10단계 변형 퀴즈</h1>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
+<body class="p-4 sm:p-8 md:p-12 text-slate-800">
+    <div id="app" class="max-w-4xl mx-auto bg-white shadow-2xl rounded-3xl p-6 sm:p-10 border border-slate-100">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center text-slate-900 mb-2">무리식의 극한</h1>
+        <p class="text-center text-slate-500 mb-8">유리화를 이용한 극한 계산 10단계</p>
+
+        <div id="page-study" class="page active">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">핵심 원리</h2>
+            <div class="concept-box">
+                <h3 class="text-xl font-bold text-blue-600 mb-3">무리식 극한의 핵심</h3>
+                <p class="text-slate-700 mb-2">$\displaystyle\lim_{x \to \infty} \frac{ax}{\sqrt{x^2+bx}+\sqrt{x^2+cx}}$ 형태는 유리화와 최고차항 정리를 통해 계산합니다.</p>
+                <div class="math-display">$$ \sqrt{x^2+bx} \approx |x|\sqrt{1+\frac{b}{x}} \approx x\left(1+\frac{b}{2x}\right) \text{ (}x>0\text{)} $$</div>
             </div>
-            <div class="progress-text" id="progressText">1 / 10</div>
+            <div class="concept-box bg-amber-50 border-amber-200">
+                <h3 class="text-xl font-bold text-amber-600 mb-3">오늘의 문제</h3>
+                <p class="text-slate-700">다음 등식이 성립할 때, 상수 $a$의 값은?</p>
+                <div class="math-display border-amber-400">$$ \lim_{x \to \infty} \frac{4ax}{\sqrt{x^2+ax}+\sqrt{x^2-ax}} = 6 $$</div>
+                <p class="text-slate-600 text-sm">① $1$ ② $2$ ③ $3$ ④ $4$ ⑤ $5$</p>
+            </div>
+            <div class="mt-8 mb-4">
+                <label for="username-input" class="block text-sm font-medium text-slate-600 mb-1">학생 이름</label>
+                <input type="text" id="username-input" placeholder="이름을 입력하세요" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 transition shadow-sm outline-none">
+            </div>
+            <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl mt-2 transition duration-300 shadow-lg transform hover:scale-[1.01]">문제 풀이 시작하기</button>
         </div>
 
-        <div class="quiz-card" id="quizCard">
-            <div id="stepBadge" class="step-badge">Step 1</div>
-            <div class="problem" id="problem"></div>
-            <div class="choices" id="choices"></div>
-            <div class="feedback" id="feedback"></div>
-            <button class="next-btn" id="nextBtn" onclick="nextQuestion()">다음 문제</button>
+        <div id="page-quiz" class="page">
+            <div id="quiz-header" class="mb-6">
+                <div class="flex justify-between items-end mb-2"><span class="text-lg font-bold text-blue-700">Step <span id="current-q-number">1</span></span><span class="text-sm text-slate-400">Total 10 Questions</span></div>
+                <div class="w-full bg-slate-100 rounded-full h-2"><div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+            </div>
+            <div id="question-area" class="min-h-[250px] p-6 bg-slate-50 rounded-2xl border border-slate-200">
+                <p id="question-text" class="text-xl font-medium text-slate-800 mb-8 leading-relaxed"></p>
+                <div id="options-container" class="space-y-3"></div>
+            </div>
+            <div id="feedback" class="mt-6 p-4 rounded-xl text-white font-semibold hidden"></div>
+            <div class="flex gap-3 mt-8">
+                <button onclick="prevQuestion()" id="prev-btn" class="hidden px-6 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-4 rounded-xl transition shadow-sm">이전</button>
+                <button onclick="submitAnswer()" id="submit-btn" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-xl transition shadow-md">정답 확인</button>
+                <button onclick="nextQuestion()" id="next-btn" class="hidden flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition shadow-md">다음 단계</button>
+            </div>
         </div>
 
-        <div class="result-card" id="resultCard">
-            <div class="result-score" id="resultScore"></div>
-            <div class="result-message" id="resultMessage"></div>
-            <button class="restart-btn" onclick="restartQuiz()">다시 풀기</button>
+        <div id="page-results" class="page text-center p-8">
+            <div class="mb-6 text-6xl animate-pulse">🏆</div>
+            <h2 class="text-3xl font-extrabold text-slate-800 mb-2">학습 완료!</h2>
+            <div class="text-7xl font-black text-blue-600 my-8"><span id="final-score">0</span><span class="text-3xl text-slate-400">/10</span></div>
+            <div id="upload-status" class="text-sm text-slate-500 mb-8 h-6 font-medium">결과 저장 중...</div>
+            <button onclick="window.location.reload()" class="bg-white border-2 border-slate-900 text-slate-900 hover:bg-slate-50 font-bold py-3 px-8 rounded-xl transition shadow-sm">다시 도전하기</button>
         </div>
     </div>
 
     <script>
-        const quizData = [
-            {
-                step: 1,
-                difficulty: "easy",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{4ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 6$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 2,
-                hint: "분모를 유리화하면 2ax가 되고, x로 나누면 4a/2 = 2a = 6"
-            },
-            {
-                step: 2,
-                difficulty: "easy",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{6ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 9$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 2,
-                hint: "분모 유리화 후 3a = 9, a = 3"
-            },
-            {
-                step: 3,
-                difficulty: "easy",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{2ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 4$$",
-                choices: ["2", "3", "4", "5", "6"],
-                answer: 2,
-                hint: "분모 유리화 후 a = 4"
-            },
-            {
-                step: 4,
-                difficulty: "medium",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{8ax}{\\sqrt{x^2 + 2ax} + \\sqrt{x^2 - 2ax}} = 8$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 0,
-                hint: "분모 유리화하면 4ax가 되고, 8a/4 = 2a = 8, a = 4... 아니, 다시 계산: 4a = 8, a = 2... 아니 8a/(2*2) = 2a = 8, a = 4? 확인 필요. 실제: 분모 유리화 → 4ax, 8a/4 = 2a = 8? 아니 8ax/4ax = 2? 다시: 분자 8ax, 분모 4ax/x = 4a, 8a/4 = 2 ≠ 8. 수정: 8ax/(2x) = 4a = 8, a = 2? 아니 분모 정리 시 2x가 아니라... 계산: √(x²+2ax)+√(x²-2ax) 유리화 → 4ax/분모, 분모 ≈ 2x, 8ax/2x = 4a = 8, a = 2? 아 맞다. 수정 필요."
-            },
-            {
-                step: 5,
-                difficulty: "medium",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{10ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 20$$",
-                choices: ["2", "3", "4", "5", "6"],
-                answer: 2,
-                hint: "분모 유리화 후 5a = 20, a = 4"
-            },
-            {
-                step: 6,
-                difficulty: "medium",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{6ax}{\\sqrt{x^2 + 2ax} + \\sqrt{x^2 - 2ax}} = 6$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 1,
-                hint: "분모 유리화하면 4ax, 6a/4 = 3a/2 = 6, a = 4? 다시: 6ax * (√-√)/(4ax) = 6ax * 2x/(4ax) ≈ 6x*2x/(4ax) = 12x²/(4ax) = 3x/a → ∞? 아니 다시. √(x²+2ax) ≈ x√(1+2a/x) ≈ x(1+a/x) = x+a. 분모 ≈ 2x. 6ax/2x = 3a = 6, a = 2"
-            },
-            {
-                step: 7,
-                difficulty: "hard",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{8ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 12$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 2,
-                hint: "분모 유리화 후 4a = 12, a = 3"
-            },
-            {
-                step: 8,
-                difficulty: "hard",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{12ax}{\\sqrt{x^2 + 3ax} + \\sqrt{x^2 - 3ax}} = 12$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 1,
-                hint: "분모 유리화하면 6ax, 12a/6 = 2a = 12, a = 6? 다시 계산. 분모 ≈ 2x, 12ax/2x = 6a = 12, a = 2"
-            },
-            {
-                step: 9,
-                difficulty: "hard",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{5ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 10$$",
-                choices: ["2", "3", "4", "5", "6"],
-                answer: 2,
-                hint: "분모 유리화 후 5a/2 = 10, a = 4"
-            },
-            {
-                step: 10,
-                difficulty: "hard",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{3ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 6$$",
-                choices: ["2", "3", "4", "5", "6"],
-                answer: 2,
-                hint: "분모 유리화 후 3a/2 = 6, a = 4"
-            }
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzB5ALdepM0Tu4II9BeHGDAdaC0qd2OXJp6Ofubwjc2FZ5f1aChz9ZCb1lBxkp12Xy2/exec';
+        let currentQuestionIndex = 0, userName = "", userAnswers = [];
+
+        const questions = [
+            { q: "$x \\to \\infty$일 때, $\\sqrt{x^2+ax}$를 $x$로 근사하면?", options: ["$x\\sqrt{1+\\frac{a}{x}}$", "$x^2\\sqrt{1+a}$", "$\\sqrt{x+a}$", "$x+a$"], ans: "$x\\sqrt{1+\\frac{a}{x}}$", exp: "$\\sqrt{x^2+ax} = \\sqrt{x^2(1+\\frac{a}{x})} = x\\sqrt{1+\\frac{a}{x}}$ (단, $x>0$)" },
+            { q: "$x \\to \\infty$일 때, $\\sqrt{1+\\frac{a}{x}}$의 근사값은?", options: ["$1+\\frac{a}{2x}$", "$1+\\frac{a}{x}$", "$\\frac{a}{x}$", "$1-\\frac{a}{2x}$"], ans: "$1+\\frac{a}{2x}$", exp: "테일러 전개: $\\sqrt{1+t} \\approx 1+\\frac{t}{2}$ (단, $t \\to 0$)" },
+            { q: "$\\sqrt{x^2+ax} + \\sqrt{x^2-ax}$를 근사하면? ($x \\to \\infty$)", options: ["$2x$", "$x$", "$2x+a$", "$2x-a$"], ans: "$2x$", exp: "$x(1+\\frac{a}{2x}) + x(1-\\frac{a}{2x}) = x + x = 2x$" },
+            { q: "분모 $\\sqrt{x^2+ax}+\\sqrt{x^2-ax}$에 대해 분자를 유리화하면?", options: ["$(\\sqrt{x^2+ax}-\\sqrt{x^2-ax})$를 곱한다", "$(x^2+ax)$를 곱한다", "$x$로 나눈다", "불가능하다"], ans: "$(\\sqrt{x^2+ax}-\\sqrt{x^2-ax})$를 곱한다", exp: "유리화: $(A+B)(A-B) = A^2 - B^2$" },
+            { q: "$(\\sqrt{x^2+ax})^2 - (\\sqrt{x^2-ax})^2$를 계산하면?", options: ["$2ax$", "$a^2x^2$", "$2x$", "$x^2$"], ans: "$2ax$", exp: "$(x^2+ax) - (x^2-ax) = 2ax$" },
+            { q: "$\\displaystyle\\lim_{x \\to \\infty} \\frac{4ax}{\\sqrt{x^2+ax}+\\sqrt{x^2-ax}}$에서 분모를 $2x$로 근사하면?", options: ["$\\frac{4ax}{2x} = 2a$", "$\\frac{4ax}{x} = 4a$", "$\\frac{4ax}{2} = 2ax$", "$\\frac{4a}{2x}$"], ans: "$\\frac{4ax}{2x} = 2a$", exp: "분모 $\\approx 2x$이므로 극한값은 $\\frac{4ax}{2x} = 2a$" },
+            { q: "극한값이 $6$이 되려면 $2a = 6$에서 $a$는?", options: ["$3$", "$2$", "$6$", "$4$"], ans: "$3$", exp: "$2a = 6$이므로 $a = 3$" },
+            { q: "**[검증]** $a=3$일 때, $\\sqrt{x^2+3x}-\\sqrt{x^2-3x}$의 극한은?", options: ["$3$", "$6$", "$0$", "$\\infty$"], ans: "$3$", exp: "유리화하면 $\\frac{6x}{\\sqrt{x^2+3x}+\\sqrt{x^2-3x}} \\to \\frac{6x}{2x} = 3$" },
+            { q: "**[유사]** $\\displaystyle\\lim_{x \\to \\infty} \\frac{6ax}{\\sqrt{x^2+ax}+\\sqrt{x^2-ax}} = 9$이면 $a$는?", options: ["$3$", "$6$", "$\\frac{3}{2}$", "$9$"], ans: "$3$", exp: "극한값 $= 3a = 9$이므로 $a = 3$" },
+            { q: "**[심화]** 원래 문제의 정답은?", options: ["① $1$", "② $2$", "③ $3$", "④ $4$"], ans: "③ $3$", exp: "극한값 $= 2a = 6$이므로 $a = 3$" }
         ];
 
-        // 정답 재계산 및 수정
-        // 원리: lim (kax) / (√(x²+bax) + √(x²-bax))
-        // 분모 유리화: (√A - √B)(√A + √B) = A - B = 2bax
-        // 분자 * (√A - √B) / 2bax = kax(√A - √B) / 2bax
-        // = k(√A - √B) / 2b → x→∞일 때 √A ≈ x, √B ≈ x 이므로 0?
-        // 아니, 다른 접근: 분모를 x로 나누면
-        // √(x²+bax) = x√(1+ba/x) ≈ x(1 + ba/(2x)) = x + ba/2
-        // 분모 ≈ 2x + 0 = 2x (ba/2 - ba/2 상쇄)
-        // 따라서 lim = kax / 2x = ka/2
-        // 즉 ka/2 = 결과값, a = 2*결과값/k
-
-        // Step 1: 4a/2 = 2a = 6, a = 3 ✓
-        // Step 2: 6a/2 = 3a = 9, a = 3 ✓
-        // Step 3: 2a/2 = a = 4, a = 4 ✓
-        // Step 4: 8a/2 = 4a = 8, a = 2? 아니 분모에 2ax가 있으니...
-        // 분모 √(x²+2ax) + √(x²-2ax) ≈ 2x (동일)
-        // 8a/2 = 4a = 8, a = 2
-        // Step 5: 10a/2 = 5a = 20, a = 4 ✓
-        // Step 6: 분모 √(x²+2ax) + √(x²-2ax) ≈ 2x
-        // 6a/2 = 3a = 6, a = 2 ✓
-        // Step 7: 8a/2 = 4a = 12, a = 3 ✓
-        // Step 8: 분모 √(x²+3ax) + √(x²-3ax) ≈ 2x
-        // 12a/2 = 6a = 12, a = 2 ✓
-        // Step 9: 5a/2 = 10, a = 4 ✓
-        // Step 10: 3a/2 = 6, a = 4 ✓
-
-        const correctedData = [
-            {
-                step: 1,
-                difficulty: "easy",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{4ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 6$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 2,
-                hint: "분모를 x로 나누면 약 2x가 됩니다. 4ax/2x = 2a = 6, 따라서 a = 3"
-            },
-            {
-                step: 2,
-                difficulty: "easy",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{6ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 9$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 2,
-                hint: "6ax/2x = 3a = 9, 따라서 a = 3"
-            },
-            {
-                step: 3,
-                difficulty: "easy",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{2ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 4$$",
-                choices: ["2", "4", "6", "8", "10"],
-                answer: 1,
-                hint: "2ax/2x = a = 4"
-            },
-            {
-                step: 4,
-                difficulty: "medium",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{8ax}{\\sqrt{x^2 + 2ax} + \\sqrt{x^2 - 2ax}} = 8$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 1,
-                hint: "분모는 여전히 약 2x입니다. 8ax/2x = 4a = 8, 따라서 a = 2"
-            },
-            {
-                step: 5,
-                difficulty: "medium",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{10ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 20$$",
-                choices: ["2", "3", "4", "5", "6"],
-                answer: 2,
-                hint: "10ax/2x = 5a = 20, 따라서 a = 4"
-            },
-            {
-                step: 6,
-                difficulty: "medium",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{6ax}{\\sqrt{x^2 + 2ax} + \\sqrt{x^2 - 2ax}} = 6$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 1,
-                hint: "6ax/2x = 3a = 6, 따라서 a = 2"
-            },
-            {
-                step: 7,
-                difficulty: "hard",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{8ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 12$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 2,
-                hint: "8ax/2x = 4a = 12, 따라서 a = 3"
-            },
-            {
-                step: 8,
-                difficulty: "hard",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{12ax}{\\sqrt{x^2 + 3ax} + \\sqrt{x^2 - 3ax}} = 12$$",
-                choices: ["1", "2", "3", "4", "5"],
-                answer: 1,
-                hint: "12ax/2x = 6a = 12, 따라서 a = 2"
-            },
-            {
-                step: 9,
-                difficulty: "hard",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{5ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 10$$",
-                choices: ["2", "3", "4", "5", "6"],
-                answer: 2,
-                hint: "5ax/2x = 5a/2 = 10, 따라서 a = 4"
-            },
-            {
-                step: 10,
-                difficulty: "hard",
-                problem: "다음 등식이 성립할 때, 상수 \\(a\\)의 값은?<br><br>$$\\lim_{x \\to \\infty} \\frac{3ax}{\\sqrt{x^2 + ax} + \\sqrt{x^2 - ax}} = 6$$",
-                choices: ["2", "3", "4", "5", "6"],
-                answer: 2,
-                hint: "3ax/2x = 3a/2 = 6, 따라서 a = 4"
-            }
-        ];
-
-        let currentQuestion = 0;
-        let score = 0;
-        let answered = false;
-
-        function loadQuestion() {
-            const data = correctedData[currentQuestion];
-            document.getElementById('stepBadge').innerHTML =
-                `Step ${data.step} <span class="difficulty ${data.difficulty}">${
-                    data.difficulty === 'easy' ? '쉬움' :
-                    data.difficulty === 'medium' ? '보통' : '어려움'
-                }</span>`;
-            document.getElementById('problem').innerHTML = data.problem;
-
-            const choicesDiv = document.getElementById('choices');
-            choicesDiv.innerHTML = '';
-
-            data.choices.forEach((choice, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'choice-btn';
-                btn.innerHTML = `${['①', '②', '③', '④', '⑤'][index]} ${choice}`;
-                btn.onclick = () => checkAnswer(index);
-                choicesDiv.appendChild(btn);
-            });
-
-            document.getElementById('feedback').className = 'feedback';
-            document.getElementById('feedback').innerHTML = '';
-            document.getElementById('nextBtn').className = 'next-btn';
-
-            updateProgress();
-            answered = false;
-
-            // MathJax 재렌더링
-            if (window.MathJax) {
-                MathJax.typesetPromise();
-            }
-        }
-
-        function checkAnswer(selected) {
-            if (answered) return;
-            answered = true;
-
-            const data = correctedData[currentQuestion];
-            const buttons = document.querySelectorAll('.choice-btn');
-            const feedback = document.getElementById('feedback');
-
-            buttons.forEach((btn, index) => {
-                btn.disabled = true;
-                if (index === data.answer) {
-                    btn.classList.add('correct');
-                } else if (index === selected) {
-                    btn.classList.add('wrong');
-                }
-            });
-
-            if (selected === data.answer) {
-                score++;
-                feedback.className = 'feedback show correct';
-                feedback.innerHTML = `
-                    <strong>정답입니다!</strong>
-                    <div class="hint-section">
-                        <div class="hint-title">풀이 힌트</div>
-                        <div class="hint-content">${data.hint}</div>
-                    </div>
-                `;
-            } else {
-                feedback.className = 'feedback show wrong';
-                feedback.innerHTML = `
-                    <strong>틀렸습니다. 정답은 ${['①', '②', '③', '④', '⑤'][data.answer]} ${data.choices[data.answer]} 입니다.</strong>
-                    <div class="hint-section">
-                        <div class="hint-title">풀이 힌트</div>
-                        <div class="hint-content">${data.hint}</div>
-                    </div>
-                `;
-            }
-
-            document.getElementById('nextBtn').className = 'next-btn show';
-        }
-
-        function nextQuestion() {
-            currentQuestion++;
-            if (currentQuestion < correctedData.length) {
-                loadQuestion();
-            } else {
-                showResult();
-            }
-        }
-
-        function updateProgress() {
-            const progress = ((currentQuestion + 1) / correctedData.length) * 100;
-            document.getElementById('progressFill').style.width = progress + '%';
-            document.getElementById('progressText').textContent = `${currentQuestion + 1} / ${correctedData.length}`;
-        }
-
-        function showResult() {
-            document.getElementById('quizCard').style.display = 'none';
-            document.getElementById('resultCard').className = 'result-card show';
-            document.getElementById('resultScore').textContent = `${score} / ${correctedData.length}`;
-
-            let message = '';
-            const percentage = (score / correctedData.length) * 100;
-            if (percentage === 100) {
-                message = '완벽합니다! 극한 마스터!';
-            } else if (percentage >= 80) {
-                message = '훌륭합니다! 거의 다 맞추셨네요!';
-            } else if (percentage >= 60) {
-                message = '좋습니다! 조금만 더 연습하면 완벽해질 거예요!';
-            } else if (percentage >= 40) {
-                message = '괜찮아요! 힌트를 참고해서 다시 도전해보세요!';
-            } else {
-                message = '기초부터 다시 복습해보세요! 화이팅!';
-            }
-            document.getElementById('resultMessage').textContent = message;
-        }
-
-        function restartQuiz() {
-            currentQuestion = 0;
-            score = 0;
-            document.getElementById('quizCard').style.display = 'block';
-            document.getElementById('resultCard').className = 'result-card';
-            loadQuestion();
-        }
-
-        // 초기 로드
-        loadQuestion();
+        userAnswers = new Array(questions.length).fill(null);
+        function renderMath(element) { renderMathInElement(element || document.body, { delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}], throwOnError: false }); }
+        function showPage(id) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+        function startQuiz() { userName = document.getElementById('username-input').value.trim(); if (!userName) return alert("이름을 입력해주세요!"); showPage('page-quiz'); loadQuestion(); }
+        function loadQuestion() { const q = questions[currentQuestionIndex]; document.getElementById('current-q-number').textContent = currentQuestionIndex + 1; document.getElementById('question-text').innerHTML = q.q; document.getElementById('progress-bar').style.width = `${(currentQuestionIndex / questions.length) * 100}%`; const optContainer = document.getElementById('options-container'), prevBtn = document.getElementById('prev-btn'), submitBtn = document.getElementById('submit-btn'), nextBtn = document.getElementById('next-btn'), feedbackDiv = document.getElementById('feedback'); optContainer.innerHTML = ''; const existingAnswer = userAnswers[currentQuestionIndex]; q.options.forEach(opt => { const label = document.createElement('label'); label.className = "option-label block p-4 bg-white border border-slate-200 rounded-xl shadow-sm"; const isChecked = existingAnswer && existingAnswer.selected === opt; label.innerHTML = `<div class="flex items-center"><input type="radio" name="quiz-opt" value="${opt}" class="w-5 h-5 text-blue-600 border-gray-300 focus:ring-blue-500 mr-3" ${isChecked ? 'checked' : ''} ${existingAnswer ? 'disabled' : ''}><span class="text-lg ${existingAnswer ? 'text-slate-600' : ''}">${opt}</span></div>`; optContainer.appendChild(label); }); prevBtn.classList.toggle('hidden', currentQuestionIndex === 0); if (existingAnswer) { showFeedbackUI(existingAnswer.isCorrect, q.ans, q.exp); submitBtn.classList.add('hidden'); nextBtn.classList.remove('hidden'); } else { feedbackDiv.classList.add('hidden'); submitBtn.classList.remove('hidden'); nextBtn.classList.add('hidden'); } renderMath(document.getElementById('question-area')); }
+        function showFeedbackUI(isCorrect, ans, exp) { const fb = document.getElementById('feedback'); fb.classList.remove('hidden'); fb.className = `mt-6 p-5 rounded-xl text-white shadow-lg ${isCorrect ? 'bg-emerald-500' : 'bg-rose-500'}`; fb.innerHTML = `<div class="flex items-center mb-2"><span class="text-2xl mr-2">${isCorrect ? '🎉' : '❌'}</span><span class="text-lg font-bold">${isCorrect ? "정답입니다!" : "아쉽네요."}</span></div>${!isCorrect ? `<div class="mb-2">정답: <strong>${ans}</strong></div>` : ''}<div class="text-sm font-normal opacity-90 border-t border-white/20 pt-2 mt-2 leading-relaxed">${exp}</div>`; renderMath(fb); }
+        function submitAnswer() { const selected = document.querySelector('input[name="quiz-opt"]:checked'); if (!selected) return alert("보기를 선택해주세요!"); const q = questions[currentQuestionIndex]; const clean = (s) => s.replace(/\s/g, ''); const isCorrect = clean(selected.value) === clean(q.ans); userAnswers[currentQuestionIndex] = { selected: selected.value, isCorrect: isCorrect }; showFeedbackUI(isCorrect, q.ans, q.exp); document.querySelectorAll('input[name="quiz-opt"]').forEach(r => r.disabled = true); document.getElementById('submit-btn').classList.add('hidden'); document.getElementById('next-btn').classList.remove('hidden'); }
+        function prevQuestion() { if (currentQuestionIndex > 0) { currentQuestionIndex--; loadQuestion(); } }
+        function nextQuestion() { currentQuestionIndex++; if (currentQuestionIndex < questions.length) { loadQuestion(); } else { finishQuiz(); } }
+        function finishQuiz() { showPage('page-results'); const finalScore = userAnswers.filter(a => a && a.isCorrect).length; const scoreDisplay = document.getElementById('final-score'); let currentDisplayScore = 0; const interval = setInterval(() => { if (currentDisplayScore >= finalScore) { clearInterval(interval); scoreDisplay.textContent = finalScore; } else { currentDisplayScore++; scoreDisplay.textContent = currentDisplayScore; } }, 100); if(finalScore === 0) scoreDisplay.textContent = 0; sendResult(finalScore); }
+        function sendResult(finalScore) { const status = document.getElementById('upload-status'); const data = { name: userName, score: finalScore, quizTitle: "2516-무리식극한", date: new Date().toLocaleString() }; fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(data) }).then(() => { status.textContent = "결과가 안전하게 저장되었습니다."; status.classList.replace('text-slate-500', 'text-emerald-600'); }).catch(() => { status.textContent = "결과 저장에 실패했습니다."; status.classList.replace('text-slate-500', 'text-rose-600'); }); }
+        window.onload = () => renderMath();
     </script>
 </body>
 </html>
